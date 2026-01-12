@@ -1,27 +1,50 @@
-# Google Calendar API
+# Google API Bridge (Calendar & Drive)
 
-A simple Node.js/Express API to fetch events from a Google Calendar using a Service Account. This project is ready for deployment on Vercel.
+A simple Node.js/Express API to fetch data from Google Calendar and Google Drive using a Service Account. This project is ready for deployment on Vercel.
 
 ## Features
 
-- Fetches upcoming events from a specified Google Calendar.
-- Uses a Service Account for server-to-server authentication.
-- Returns events in JSON format.
-- CORS enabled.
+- **Google Calendar**: Fetches upcoming events from a specified calendar.
+- **Google Drive**: Fetches images and files from a specified folder (Gallery).
+- Centralized authentication using a Service Account.
+- CORS enabled for easy frontend integration.
 
 ## Prerequisites
 
-- Node.js or Bun
-- A Google Cloud Project with the Calendar API enabled.
-- A Service Account with access to the target calendar.
-- `credentials.json` from your Service Account.
+- [Node.js](https://nodejs.org/) or [Bun](https://bun.sh/)
+- A Google Cloud Project.
+- Service Account with necessary permissions.
+
+## Google API Setup Guide
+
+To use this API, you need to set up a Google Cloud Project and a Service Account.
+
+### 1. Google Cloud Console
+1.  Go to the [Google Cloud Console](https://console.cloud.google.com/).
+2.  Create a new project or select an existing one.
+3.  **Enable APIs**:
+    - Go to **APIs & Services > Library**.
+    - Search for and enable **Google Calendar API**.
+    - Search for and enable **Google Drive API**.
+
+### 2. Create a Service Account
+1.  Go to **APIs & Services > Credentials**.
+2.  Click **Create Credentials > Service Account**.
+3.  Give it a name and click **Create and Continue**.
+4.  (Optional) Assign roles like `Viewer`, though specific resource sharing is usually enough.
+5.  Click on the newly created service account, go to the **Keys** tab.
+6.  Click **Add Key > Create new key**, select **JSON**, and download the file.
+
+### 3. Share Resources with Service Account
+- **For Calendar**: Open your Google Calendar settings, find the "Share with specific people" section, and add the service account's email address (found in the JSON file).
+- **For Drive Folder**: Open the Google Drive folder you want to use, click **Share**, and add the service account's email address as a **Viewer**.
 
 ## Installation
 
 1. Clone the repository:
    ```bash
    git clone <repository-url>
-   cd google-calendar-api
+   cd google-api-bridge
    ```
 
 2. Install dependencies:
@@ -33,88 +56,42 @@ A simple Node.js/Express API to fetch events from a Google Calendar using a Serv
 
 ## Configuration
 
-1. Create a `.env` file in the root directory (based on `.env.example`):
+1. Create a `.env` file based on `.env.example`:
    ```bash
    cp .env.example .env
    ```
 
-2. Configure the following environment variables:
+2. Configure environment variables:
+   - `GOOGLE_CALENDAR_ID`: The ID of your calendar (found in Calendar Settings).
+   - `GOOGLE_DRIVE_FOLDER_ID`: The ID of your Google Drive folder (the string in the folder URL).
+   - `GOOGLE_SERVICE_ACCOUNT_JSON`: The content of your service account JSON file.
 
-   - `PORT`: Server port (default: 3001).
-   - `GOOGLE_CALENDAR_ID`: The ID of the calendar you want to fetch events from (e.g., `primary` or `c_xxxxxxxx@group.calendar.google.com`).
-   - `GOOGLE_SERVICE_ACCOUNT_JSON`: The content of your Service Account's `credentials.json` file.
-
-   **Note:** Since `.env` files often don't handle multi-line JSON strings well found in service account keys, you can base64 encode the content.
-
-   **Helper Script:**
-   We provide a script to easily base64 encode your `credentials.json`:
+   **Helper Script to encode JSON:**
+   Since `.env` files can be picky with JSON, we recommend base64 encoding it:
    ```bash
-   bun run scripts/encode_credentials.js
+   node scripts/encode_credentials.js <path-to-your-json-file>
    ```
-   Paste the output into your `.env` file as `GOOGLE_SERVICE_ACCOUNT_JSON`.
+   Copy the output directly into your `.env`.
 
 ## Usage
 
-Start the development server:
-
+Start the server:
 ```bash
 bun run dev
-# or
-npm run dev
 ```
+The server will start at `http://localhost:3999`.
 
-The server will start at `http://localhost:3001`.
-
-## key Endpoints
-
-### `GET /`
-Returns a status message indicating the API is running.
+## Key Endpoints
 
 ### `GET /events`
-Returns a list of upcoming events from the configured calendar.
+Returns upcoming events from Google Calendar.
 
-**Response:**
-```json
-[
-  {
-    "kind": "calendar#event",
-    "etag": "\"3416...\"",
-    "id": "...",
-    "status": "confirmed",
-    "htmlLink": "https://www.google.com/calendar/event?eid=...",
-    "created": "2024-01-01T10:00:00.000Z",
-    "updated": "2024-01-01T10:00:00.000Z",
-    "summary": "Meeting with Team",
-    "start": {
-      "dateTime": "2024-01-02T10:00:00+07:00",
-      "timeZone": "Asia/Jakarta"
-    },
-    "end": {
-      "dateTime": "2024-01-02T11:00:00+07:00",
-      "timeZone": "Asia/Jakarta"
-    }
-  }
-]
-```
-
-## Project Structure
-
-```
-├── src/
-│   ├── config/         # Environment configuration
-│   ├── services/       # Google Calendar logic
-│   └── index.js        # Entry point and Express app
-├── scripts/            # Utility scripts
-├── vercel.json         # Vercel deployment config
-└── package.json
-```
+### `GET /gallery`
+Returns a list of files/images from the specified Google Drive folder.
 
 ## Deployment
 
 ### Vercel
-
-This project is configured for Vercel.
-
-1. Import the project into Vercel.
-2. Add the Environment Variables (`GOOGLE_CALENDAR_ID`, `GOOGLE_SERVICE_ACCOUNT_JSON`) in the Vercel dashboard.
+1. Import the project to Vercel.
+2. Add the environment variables from your `.env`.
 3. Deploy.

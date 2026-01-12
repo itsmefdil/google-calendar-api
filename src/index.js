@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const { getEvents } = require('./services/calendar.service');
+const { getFiles } = require('./services/drive.service');
 const config = require('./config');
 
 const app = express();
@@ -9,7 +10,7 @@ app.use(cors());
 app.use(express.json());
 
 app.get('/', (req, res) => {
-    res.send('Google Calendar API is running');
+    res.send('Google API Bridge is running');
 });
 
 app.get('/events', async (req, res) => {
@@ -19,6 +20,16 @@ app.get('/events', async (req, res) => {
     } catch (error) {
         console.error('Error fetching events:', error);
         res.status(500).json({ error: 'Failed to fetch events' });
+    }
+});
+
+app.get('/gallery', async (req, res) => {
+    try {
+        const files = await getFiles();
+        res.json(files);
+    } catch (error) {
+        console.error('Error fetching gallery:', error);
+        res.status(500).json({ error: 'Failed to fetch gallery' });
     }
 });
 
